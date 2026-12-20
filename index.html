@@ -54,6 +54,11 @@
             }
         }
     </script>
+    <!-- Google Fonts (Non-blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
     <!-- FontAwesome & Custom CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
@@ -70,9 +75,9 @@
     <!-- Header Navigation (Desktop & Mobile) -->
     <nav class="fixed w-full top-0 left-0 z-50 glass-nav px-6 py-4 transition-all duration-300">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <span onclick="showPage('home')" class="text-xl font-bold tracking-tighter text-white cursor-pointer select-none">
+            <button type="button" onclick="showPage('home')" class="text-xl font-bold tracking-tighter text-white cursor-pointer select-none text-left">
                 DIO LUTVI ANDRE <span class="bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent font-extrabold">PORTOFOLIO</span>
-            </span>
+            </button>
             
             <!-- Desktop Nav Menu -->
             <div class="hidden md:flex flex-row items-center gap-6 text-sm font-medium">
@@ -88,7 +93,7 @@
             </div>
 
             <!-- Hamburger Button for Mobile -->
-            <button id="burger-icon" onclick="toggleMobileMenu()" class="md:hidden text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-zinc-900/60 border border-zinc-800/50 transition-colors">
+            <button id="burger-icon" type="button" onclick="toggleMobileMenu()" aria-label="Toggle Menu Navigasi" aria-expanded="false" class="md:hidden text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-zinc-900/60 border border-zinc-800/50 transition-colors">
                 <i class="fas fa-bars text-xl"></i>
             </button>
         </div>
@@ -170,14 +175,14 @@
                     <div class="w-20 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mb-10"></div>
                     
                     <p class="text-lg text-zinc-300 leading-relaxed mb-10 text-justify">
-                        Saya adalah mahasiswa <span class="text-blue-500 font-semibold">Sistem Informasi</span> semester 4 di <span class="text-blue-500 font-semibold">Universitas Ahmad Dahlan</span> dan penerima beasiswa Pendidikan dari Kementerian Pendidikan Tinggi, Sains, dan Teknologi. Saya senang belajar hal baru, berorientasi pada detail, serta memiliki aspirasi kuat untuk berkontribusi di bidang teknologi dan sains.
+                        Saya adalah mahasiswa aktif program studi <span class="text-blue-500 font-semibold">Sistem Informasi</span> di <span class="text-blue-500 font-semibold">Universitas Ahmad Dahlan</span> dan penerima beasiswa Pendidikan dari Kementerian Pendidikan Tinggi, Sains, dan Teknologi. Saya senang belajar hal baru, berorientasi pada detail, serta memiliki aspirasi kuat untuk berkontribusi di bidang teknologi dan sains.
                     </p>
 
                     <div class="grid sm:grid-cols-2 gap-4 mb-10">
                         <a href="https://drive.google.com/drive/folders/1zJe4uiqLu4DiKSqGwNRIdz-rkwmCS_5v?usp=drive_link" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-xl hover:shadow-lg hover:shadow-blue-500/10 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300">
                             <i class="fas fa-file-pdf"></i> Download CV
                         </a>
-                        <a href="#contact" onclick="showPage('contact')" class="flex items-center justify-center gap-3 bg-zinc-900 border border-zinc-850 text-white font-bold py-4 rounded-xl hover:bg-zinc-850 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300">
+                        <a href="#contact" onclick="event.preventDefault(); showPage('contact')" class="flex items-center justify-center gap-3 bg-zinc-900 border border-zinc-850 text-white font-bold py-4 rounded-xl hover:bg-zinc-850 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300">
                             <i class="fas fa-envelope"></i> Hubungi Saya
                         </a>
                     </div>
@@ -187,7 +192,7 @@
                         <a href="https://instagram.com/_dla99" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-zinc-900/60 border border-zinc-850 px-4 py-2.5 rounded-full text-zinc-400 hover:text-white hover:border-blue-500/50 hover:bg-blue-600/5 transition text-[11px] font-medium whitespace-nowrap">
                             <i class="fab fa-instagram text-sm"></i> Instagram
                         </a>
-                        <a href="https://linkedin.com/in/diolutviandre_dla99" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-zinc-900/60 border border-zinc-850 px-4 py-2.5 rounded-full text-zinc-400 hover:text-white hover:border-blue-500/50 hover:bg-blue-600/5 transition text-[11px] font-medium whitespace-nowrap">
+                        <a href="https://linkedin.com/in/diolutviandre" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-zinc-900/60 border border-zinc-850 px-4 py-2.5 rounded-full text-zinc-400 hover:text-white hover:border-blue-500/50 hover:bg-blue-600/5 transition text-[11px] font-medium whitespace-nowrap">
                             <i class="fab fa-linkedin text-sm"></i> LinkedIn
                         </a>
                         <a href="https://github.com/diolutviandr3" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-zinc-900/60 border border-zinc-850 px-4 py-2.5 rounded-full text-zinc-400 hover:text-white hover:border-blue-500/50 hover:bg-blue-600/5 transition text-[11px] font-medium whitespace-nowrap">
@@ -204,16 +209,16 @@
 
                 <!-- About Activities Grid -->
                 <div class="flex-1 grid grid-cols-2 gap-4 w-full reveal delay-150">
-                    <div class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative">
-                        <img src="imgabout/about1.png" alt="Kegiatan Dio 1" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
+                    <div onclick="openLightbox('imgabout/about1.jpg', 'Dokumentasi Kegiatan 1', 'Aktivitas Akademik & Organisasi')" class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative cursor-pointer">
+                        <img src="imgabout/about1.jpg" alt="Kegiatan Dio 1" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
                     </div>
-                    <div class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative">
+                    <div onclick="openLightbox('imgabout/about2.jpg', 'Dokumentasi Kegiatan 2', 'Aktivitas Akademik & Organisasi')" class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative cursor-pointer">
                         <img src="imgabout/about2.jpg" alt="Kegiatan Dio 2" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
                     </div>
-                    <div class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative">
+                    <div onclick="openLightbox('imgabout/about3.jpg', 'Dokumentasi Kegiatan 3', 'Aktivitas Akademik & Organisasi')" class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative cursor-pointer">
                         <img src="imgabout/about3.jpg" alt="Kegiatan Dio 3" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
                     </div>
-                    <div class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative">
+                    <div onclick="openLightbox('imgabout/about4.jpeg', 'Dokumentasi Kegiatan 4', 'Aktivitas Akademik & Organisasi')" class="aspect-square rounded-2xl overflow-hidden border border-zinc-850 bg-zinc-900 group shadow-lg relative cursor-pointer">
                         <img src="imgabout/about4.jpeg" alt="Kegiatan Dio 4" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
                     </div>
                 </div>
@@ -244,15 +249,30 @@
         <!-- PROJECTS SECTION -->
         <section id="projects" class="page-content hidden py-10">
             <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Technical & Creative Projects</h2>
-            <p class="text-sm text-zinc-500 mb-12 max-w-xl reveal delay-100">Kumpulan proyek inovasi dan karya visual digital yang telah saya tangani.</p>
+            <p class="text-sm text-zinc-500 mb-8 max-w-xl reveal delay-100">Kumpulan proyek inovasi dan karya visual digital yang telah saya tangani.</p>
+            
+            <!-- Search Bar Projects -->
+            <div class="relative max-w-md mb-10 reveal delay-100">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <input type="search" id="project-search" oninput="setProjectSearch(this.value)" placeholder="Cari proyek, peran, atau teknologi (mis. React, IoT)..."
+                    class="w-full bg-zinc-900/60 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all">
+            </div>
+
             <div id="project-render" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4.5"></div>
         </section>
 
         <!-- CERTIFICATIONS SECTION -->
         <section id="certifications" class="page-content hidden py-10">
             <h2 class="text-4xl font-extrabold text-white mb-2 text-center reveal delay-75">Professional Certifications</h2>
-            <p class="text-sm text-zinc-500 text-center mb-10 max-w-xl mx-auto reveal delay-100">Sertifikasi profesional dari instansi global dan nasional untuk memvalidasi keahlian di bidang teknologi dan edukasi.</p>
+            <p class="text-sm text-zinc-500 text-center mb-8 max-w-xl mx-auto reveal delay-100">Sertifikasi profesional dari instansi global dan nasional untuk memvalidasi keahlian di bidang teknologi dan edukasi.</p>
             
+            <!-- Search Bar Certifications -->
+            <div class="relative max-w-md mx-auto mb-6 reveal delay-100">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <input type="search" id="cert-search" oninput="setCertSearch(this.value)" placeholder="Cari sertifikat, penyelenggara, atau tahun..."
+                    class="w-full bg-zinc-900/60 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all">
+            </div>
+
             <!-- Category Filter Tabs -->
             <div class="flex flex-wrap justify-center gap-2.5 mb-12 max-w-2xl mx-auto reveal delay-100">
                 <button onclick="setCertFilter('Semua')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-blue-600 text-white border-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-sm shadow-blue-500/10">Semua</button>
@@ -277,6 +297,8 @@
             <p class="text-sm text-zinc-500 text-center mb-12 max-w-xl mx-auto reveal delay-100">Punya ide proyek menarik atau peluang kolaborasi? Mari diskusikan bersama melalui form di bawah ini.</p>
             
             <form id="contact-form" class="max-w-2xl mx-auto bg-zinc-900/30 backdrop-blur-md p-8 md:p-10 rounded-2xl border border-zinc-850 space-y-6 shadow-2xl reveal delay-150">
+                <!-- Honeypot anti-spam -->
+                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
                 <div class="grid md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="text-xs font-bold text-zinc-400 uppercase ml-1">Full Name</label>
@@ -317,6 +339,27 @@
         <p class="mb-2">© 2026 Dio Lutvi Andre. Built with Passion & Modern Technology.</p>
         <p class="text-[10px] text-zinc-600">Universitas Ahmad Dahlan • Sistem Informasi</p>
     </footer>
+
+    <!-- Image Lightbox Preview Modal -->
+    <div id="image-lightbox" onclick="if(event.target === this) closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 transition-opacity duration-300 opacity-0">
+        <div class="relative max-w-4xl w-full bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+            <button type="button" onclick="closeLightbox()" aria-label="Tutup Pratinjau" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700/60 flex items-center justify-center transition">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="bg-zinc-900/60 flex items-center justify-center max-h-[75vh] overflow-hidden">
+                <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] w-auto object-contain">
+            </div>
+            <div class="p-4 sm:p-5 border-t border-zinc-850 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 id="lightbox-title" class="text-sm sm:text-base font-bold text-white"></h3>
+                    <p id="lightbox-subtitle" class="text-xs text-zinc-400 mt-0.5"></p>
+                </div>
+                <a id="lightbox-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition whitespace-nowrap self-start sm:self-auto">
+                    Buka Kredensial <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Script -->
     <script src="script.js"></script>

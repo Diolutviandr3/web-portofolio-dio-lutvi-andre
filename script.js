@@ -101,6 +101,7 @@ function toggleMobileMenu() {
                 menu.classList.remove('opacity-0', '-translate-y-4');
             }, 10);
             burger.innerHTML = '<i class="fas fa-times text-xl"></i>';
+            burger.setAttribute('aria-expanded', 'true');
         }
     }
 }
@@ -111,14 +112,26 @@ function closeMobileMenu() {
     if (menu && burger) {
         menu.classList.add('opacity-0', '-translate-y-4');
         burger.innerHTML = '<i class="fas fa-bars text-xl"></i>';
+        burger.setAttribute('aria-expanded', 'false');
         setTimeout(() => {
             menu.classList.add('hidden');
         }, 300);
     }
 }
 
-// Data Skills
-const skills = ["Front End", "Python", "SQL Database", "Web Design", "UI Design", "SEO Content Writer", "Photography", "Public Speaking", "Leadership", "Teamwork", "Problem Solving", "Volunteer"];
+// Data Skills (Terkategorisasi)
+const skillGroups = [
+    {
+        category: "Technical Skills",
+        icon: "fas fa-code",
+        items: ["Front End", "Python", "SQL Database", "Web Design", "UI Design", "SEO Content Writer"]
+    },
+    {
+        category: "Soft Skills & Creative",
+        icon: "fas fa-sparkles",
+        items: ["Photography", "Public Speaking", "Leadership", "Teamwork", "Problem Solving", "Volunteer"]
+    }
+];
 
 // Data Pengalaman Dio Lutvi Andre
 const experiences = [
@@ -127,7 +140,7 @@ const experiences = [
         org: "Team Google Indonesia", 
         year: "2026", 
         type: "Ambassador",
-        imgUrl: "imgexper/foto-gsa.png", 
+        imgUrl: "imgexper/foto-gsa.jpg", 
         credentialUrl: "https://drive.google.com/file/d/1sH8AAdq1cscdEhBTzeONzPD9l9IKNUKd/view?usp=drive_link",
         postUrl: "https://www.instagram.com/p/DWlfhOxEoxh/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA=="
     },
@@ -391,7 +404,7 @@ const certs = [
         title: "Maxy Talks", 
         issuer: "Nasional - Maxy Academy", 
         year: "April 2025",
-        imgUrl: "imgcertif/sertifikat-maxy-talks.png",
+        imgUrl: "imgcertif/sertifikat-maxy-talks.jpg",
         credentialUrl: "https://drive.google.com/file/d/10kDDlg6KJoJtv9s6ph5pT1rC4jRH_DQW/view?usp=drive_link" 
     },
     { 
@@ -410,14 +423,14 @@ const certs = [
     },
     { 
         title: "FEST GOROWORLD ASIA FUTUREPRENEUR SELECTION PROGRAM", 
-        issuer: "FESt Goroworld & BEM-KM UMY & BEM-KM FPB UMY", 
+        issuer: "Nasional - FESt Goroworld & BEM-KM UMY & BEM-KM FPB UMY", 
         year: "Desember 2024",
         imgUrl: "imgcertif/certificate-FEST-GOROWORLD-ASIA.jpg",
         credentialUrl: "https://drive.google.com/file/d/11FSKJ_FXQpszRjAM-XxpQrSEWmxg2kvD/view?usp=drive_link" 
     },
     { 
         title: "Training Entrepreneurship", 
-        issuer: "FESt Management & BEM-KM UMY & BEM-KM FPB UMY", 
+        issuer: "Nasional - FESt Management & BEM-KM UMY & BEM-KM FPB UMY", 
         year: "Desember 2024",
         imgUrl: "imgcertif/certificate-entrepreneurship.jpg",
         credentialUrl: "https://drive.google.com/file/d/1G1X6gz0y5ZcAe92lOPoUQRgIGAVYmd53/view?usp=drive_link" 
@@ -598,8 +611,11 @@ const projects = [
     }
 ];
 
-// FILTERING LOGIC UNTUK SERTIFIKASI
+// FILTERING & SEARCH LOGIC UNTUK SERTIFIKASI & PROYEK
 let currentCertFilter = 'Semua';
+let currentCertSearch = '';
+let currentProjectSearch = '';
+
 function setCertFilter(filter) {
     currentCertFilter = filter;
     
@@ -619,7 +635,17 @@ function setCertFilter(filter) {
     renderCertifications();
 }
 
-// RENDER SERTIFIKASI SECARA DYNAMIC DENGAN FILTER
+function setCertSearch(query) {
+    currentCertSearch = query.trim().toLowerCase();
+    renderCertifications();
+}
+
+function setProjectSearch(query) {
+    currentProjectSearch = query.trim().toLowerCase();
+    renderProjects();
+}
+
+// RENDER SERTIFIKASI SECARA DYNAMIC DENGAN FILTER & PENCARIAN
 function renderCertifications() {
     const certDiv = document.getElementById('cert-render');
     if (!certDiv) return;
@@ -628,18 +654,24 @@ function renderCertifications() {
     certDiv.innerHTML = '';
     
     const filteredCerts = certs.filter(item => {
-        if (currentCertFilter === 'Semua') return true;
-        
         const issuerLower = item.issuer.toLowerCase();
+        let matchesCategory = true;
+
         if (currentCertFilter === 'Internasional') {
-            return issuerLower.includes('international') || issuerLower.includes('internasional');
+            matchesCategory = issuerLower.includes('international') || issuerLower.includes('internasional');
+        } else if (currentCertFilter === 'Nasional') {
+            matchesCategory = issuerLower.includes('nasional') || (!issuerLower.includes('international') && !issuerLower.includes('internasional') && !issuerLower.includes('lokal'));
+        } else if (currentCertFilter === 'Lokal') {
+            matchesCategory = issuerLower.includes('lokal');
         }
-        if (currentCertFilter === 'Nasional') {
-            return issuerLower.includes('nasional') || (!issuerLower.includes('international') && !issuerLower.includes('internasional') && !issuerLower.includes('lokal'));
+
+        if (!matchesCategory) return false;
+
+        if (currentCertSearch) {
+            const haystack = `${item.title} ${item.issuer} ${item.year}`.toLowerCase();
+            return haystack.includes(currentCertSearch);
         }
-        if (currentCertFilter === 'Lokal') {
-            return issuerLower.includes('lokal');
-        }
+
         return true;
     });
 
@@ -647,18 +679,22 @@ function renderCertifications() {
         certDiv.innerHTML = `
             <div class="col-span-full py-12 text-center text-zinc-500 text-sm">
                 <i class="fas fa-certificate text-3xl mb-3 opacity-50 block"></i>
-                Tidak ada sertifikasi ditemukan untuk kategori ini.
+                Tidak ada sertifikasi yang cocok dengan filter atau kata kunci pencarian.
             </div>`;
         return;
     }
 
     filteredCerts.forEach((item, index) => {
+        const origIndex = certs.indexOf(item);
         certDiv.innerHTML += `
             <div class="glass-card tilt-element rounded-xl sm:rounded-2xl overflow-hidden group flex flex-col justify-between reveal delay-${(index % 3) * 100}">
                 <div>
-                    <div class="h-28 sm:h-36 md:h-40 overflow-hidden bg-zinc-950 relative border-b border-zinc-800/50">
+                    <div onclick="openCertLightbox(${origIndex})" title="Klik untuk perbesar sertifikat" class="h-28 sm:h-36 md:h-40 overflow-hidden bg-zinc-950 relative border-b border-zinc-800/50 cursor-pointer">
                         <img src="${item.imgUrl}" alt="${item.title}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-60"></div>
+                        <span class="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-zinc-950/75 border border-zinc-700/50 text-zinc-300 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fas fa-expand text-[10px]"></i>
+                        </span>
                     </div>
                     <div class="p-3 sm:p-4">
                         <span class="text-[8px] sm:text-[9px] font-bold tracking-widest text-blue-500 uppercase line-clamp-1">
@@ -686,15 +722,29 @@ function renderCertifications() {
 
 // RENDER ALL DATA
 function renderAll() {
-    // 1. Render Skills
+    // 1. Render Skills (Terkategorisasi)
     const skillDiv = document.getElementById('skills-render');
     if (skillDiv) {
-        skillDiv.innerHTML = ''; 
-        skills.forEach((s, index) => {
-            skillDiv.innerHTML += `
-                <span class="bg-zinc-900/60 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold border border-zinc-800 hover:border-blue-500/50 hover:text-white transition-all cursor-default shadow-md reveal delay-${(index % 4) * 75}">
+        skillDiv.className = "grid md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full";
+        skillDiv.innerHTML = '';
+        skillGroups.forEach((group, gIndex) => {
+            const pillsHTML = group.items.map((s, index) => `
+                <span class="bg-zinc-950/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold border border-zinc-800 hover:border-blue-500/50 hover:text-white transition-all cursor-default shadow-sm">
                     ${s}
-                </span>`;
+                </span>`).join('');
+
+            skillDiv.innerHTML += `
+                <div class="glass-card p-5 sm:p-6 rounded-2xl reveal delay-${gIndex * 100}">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-zinc-850">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600/10 text-blue-400 border border-blue-500/20 flex items-center justify-center text-xs">
+                            <i class="${group.icon}"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">${group.category}</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${pillsHTML}
+                    </div>
+                </div>`;
         });
     }
 
@@ -708,10 +758,13 @@ function renderAll() {
             expDiv.innerHTML += `
                 <div class="glass-card tilt-element rounded-xl sm:rounded-2xl overflow-hidden p-3 sm:p-4 md:p-5 flex flex-col justify-between group reveal delay-${(index % 2) * 100}">
                     <div>
-                        <div class="w-full h-24 sm:h-32 md:h-36 rounded-lg overflow-hidden bg-zinc-950 mb-2.5 relative border border-zinc-800/80 shadow-sm">
+                        <div onclick="openExpLightbox(${index})" title="Klik untuk perbesar foto" class="w-full h-24 sm:h-32 md:h-36 rounded-lg overflow-hidden bg-zinc-950 mb-2.5 relative border border-zinc-800/80 shadow-sm cursor-pointer">
                             <img src="${item.imgUrl}" alt="${item.title}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-2 left-2 px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider bg-zinc-950/85 backdrop-blur-md text-blue-400 rounded-md border border-blue-500/20">
                                 ${item.type}
+                            </span>
+                            <span class="absolute bottom-2 right-2 w-6 h-6 rounded-md bg-zinc-950/75 border border-zinc-700/50 text-zinc-300 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fas fa-expand text-[9px]"></i>
                             </span>
                         </div>
                         <h3 class="text-xs sm:text-sm md:text-base font-bold text-white group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug">${item.title}</h3>
@@ -796,76 +849,98 @@ function renderAll() {
         });
     }
 
-    // 6. Render Projects (2 kolom di mobile, compact cards)
+    // 6. Render Projects (2 kolom di mobile, compact cards + Search)
+    renderProjects();
+}
+
+function renderProjects() {
     const projectDiv = document.getElementById('project-render');
-    if (projectDiv) {
-        projectDiv.className = "grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4.5";
-        projectDiv.innerHTML = '';
-        projects.forEach((item, index) => {
-            let tagsHTML = '';
-            item.tags.forEach(t => {
-                tagsHTML += `<span class="text-[8px] sm:text-[9px] font-medium bg-zinc-850 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-800">${t}</span>`;
-            });
+    if (!projectDiv) return;
 
-            let linkHTML = '';
-            if (item.webUrl) {
-                linkHTML += `
-                    <a href="${item.webUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
-                        Kunjungi Web <i class="fas fa-arrow-up-right-from-square text-[8px] sm:text-[9px]"></i>
-                    </a>`;
-            }
-            if (item.githubUrl) {
-                linkHTML += `
-                    <a href="${item.githubUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
-                        GitHub <i class="fab fa-github"></i>
-                    </a>`;
-            }
-            if (!linkHTML) {
-                linkHTML = `
-                    <span class="text-[9px] sm:text-[10px] text-zinc-500 flex items-center gap-1">
-                        <i class="fas fa-circle-check text-blue-500/80 text-[8px]"></i> Active Project
-                    </span>`;
-            }
+    projectDiv.className = "grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4.5";
+    projectDiv.innerHTML = '';
 
-            let roleHTML = '';
-            if (item.role) {
-                roleHTML = `
-                    <p class="text-[8px] sm:text-[9px] text-zinc-500 font-bold uppercase tracking-wider mb-1">
-                        Peran: <span class="text-blue-400">${item.role}</span>
-                    </p>`;
-            }
+    const filteredProjects = projects.filter(item => {
+        if (!currentProjectSearch) return true;
+        const haystack = `${item.title} ${item.desc} ${item.role || ''} ${item.year} ${item.tags.join(' ')}`.toLowerCase();
+        return haystack.includes(currentProjectSearch);
+    });
 
-            projectDiv.innerHTML += `
-                <div class="glass-card tilt-element p-3 sm:p-4.5 rounded-xl sm:rounded-2xl relative overflow-hidden group flex flex-col justify-between reveal delay-${(index % 2) * 100}">
-                    <!-- Glow background effect inside card on hover -->
-                    <div class="absolute -right-16 -top-16 w-28 h-28 bg-blue-600/5 rounded-full blur-2xl group-hover:bg-blue-600/10 transition-all duration-500"></div>
-                    
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-600/10 text-blue-400 border border-blue-500/10 flex items-center justify-center text-xs sm:text-sm group-hover:bg-blue-600/20 group-hover:text-blue-300 transition-colors">
-                                <i class="${item.icon}"></i>
-                            </div>
-                            <span class="text-[10px] sm:text-xs text-zinc-500 font-bold">${item.year}</span>
-                        </div>
-                        
-                        <h3 class="text-xs sm:text-sm md:text-base font-bold text-white mt-1 group-hover:text-blue-400 transition-colors leading-snug line-clamp-1 sm:line-clamp-2">${item.title}</h3>
-                        
-                        <div class="mt-1 mb-2">
-                            ${roleHTML}
-                            <p class="text-[10px] sm:text-xs text-zinc-400 leading-relaxed line-clamp-3 sm:line-clamp-4 text-left">${item.desc}</p>
-                        </div>
-                        
-                        <div class="flex flex-wrap gap-1 mb-2.5">
-                            ${tagsHTML}
-                        </div>
-                    </div>
-                    
-                    <div class="border-t border-zinc-850 pt-2 flex items-center justify-between">
-                        ${linkHTML}
-                    </div>
-                </div>`;
-        });
+    if (filteredProjects.length === 0) {
+        projectDiv.innerHTML = `
+            <div class="col-span-full py-12 text-center text-zinc-500 text-sm">
+                <i class="fas fa-folder-open text-3xl mb-3 opacity-50 block"></i>
+                Tidak ada proyek yang cocok dengan kata kunci pencarian.
+            </div>`;
+        return;
     }
+
+    filteredProjects.forEach((item, index) => {
+        let tagsHTML = '';
+        item.tags.forEach(t => {
+            tagsHTML += `<span class="text-[8px] sm:text-[9px] font-medium bg-zinc-850 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-800">${t}</span>`;
+        });
+
+        let linkHTML = '';
+        if (item.webUrl) {
+            linkHTML += `
+                <a href="${item.webUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
+                    Kunjungi Web <i class="fas fa-arrow-up-right-from-square text-[8px] sm:text-[9px]"></i>
+                </a>`;
+        }
+        if (item.githubUrl) {
+            linkHTML += `
+                <a href="${item.githubUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
+                    GitHub <i class="fab fa-github"></i>
+                </a>`;
+        }
+        if (!linkHTML) {
+            linkHTML = `
+                <span class="text-[9px] sm:text-[10px] text-zinc-500 flex items-center gap-1">
+                    <i class="fas fa-circle-check text-blue-500/80 text-[8px]"></i> Active Project
+                </span>`;
+        }
+
+        let roleHTML = '';
+        if (item.role) {
+            roleHTML = `
+                <p class="text-[8px] sm:text-[9px] text-zinc-500 font-bold uppercase tracking-wider mb-1">
+                    Peran: <span class="text-blue-400">${item.role}</span>
+                </p>`;
+        }
+
+        projectDiv.innerHTML += `
+            <div class="glass-card tilt-element p-3 sm:p-4.5 rounded-xl sm:rounded-2xl relative overflow-hidden group flex flex-col justify-between reveal delay-${(index % 2) * 100}">
+                <!-- Glow background effect inside card on hover -->
+                <div class="absolute -right-16 -top-16 w-28 h-28 bg-blue-600/5 rounded-full blur-2xl group-hover:bg-blue-600/10 transition-all duration-500"></div>
+                
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-600/10 text-blue-400 border border-blue-500/10 flex items-center justify-center text-xs sm:text-sm group-hover:bg-blue-600/20 group-hover:text-blue-300 transition-colors">
+                            <i class="${item.icon}"></i>
+                        </div>
+                        <span class="text-[10px] sm:text-xs text-zinc-500 font-bold">${item.year}</span>
+                    </div>
+                    
+                    <h3 class="text-xs sm:text-sm md:text-base font-bold text-white mt-1 group-hover:text-blue-400 transition-colors leading-snug line-clamp-1 sm:line-clamp-2">${item.title}</h3>
+                    
+                    <div class="mt-1 mb-2">
+                        ${roleHTML}
+                        <p class="text-[10px] sm:text-xs text-zinc-400 leading-relaxed line-clamp-3 sm:line-clamp-4 text-left">${item.desc}</p>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-1 mb-2.5">
+                        ${tagsHTML}
+                    </div>
+                </div>
+                
+                <div class="border-t border-zinc-850 pt-2 flex items-center justify-between">
+                    ${linkHTML}
+                </div>
+            </div>`;
+    });
+
+    initScrollReveal();
 }
 
 // ANIMASI ROLL-UP ANGKA DI HERO STATS (OTOMATIS DIHITUNG DARI DATA ARRAY)
@@ -1109,3 +1184,65 @@ function handleBackToTopVisibility() {
 }
 
 window.addEventListener('scroll', handleBackToTopVisibility, { passive: true });
+
+// ==================== LIGHTBOX PREVIEW MODAL ====================
+function openLightbox(imgUrl, title, subtitle = '', credentialUrl = '') {
+    const modal = document.getElementById('image-lightbox');
+    const img = document.getElementById('lightbox-img');
+    const titleEl = document.getElementById('lightbox-title');
+    const subtitleEl = document.getElementById('lightbox-subtitle');
+    const linkEl = document.getElementById('lightbox-link');
+    if (!modal || !img) return;
+
+    img.src = imgUrl;
+    img.alt = title;
+    if (titleEl) titleEl.textContent = title;
+    if (subtitleEl) subtitleEl.textContent = subtitle;
+
+    if (linkEl) {
+        if (credentialUrl) {
+            linkEl.href = credentialUrl;
+            linkEl.classList.remove('hidden');
+        } else {
+            linkEl.classList.add('hidden');
+        }
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+    });
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    const modal = document.getElementById('image-lightbox');
+    if (!modal) return;
+    modal.classList.remove('opacity-100');
+    modal.classList.add('opacity-0');
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }, 250);
+}
+
+function openCertLightbox(index) {
+    const item = certs[index];
+    if (!item) return;
+    openLightbox(item.imgUrl, item.title, `${item.issuer} • ${item.year}`, item.credentialUrl);
+}
+
+function openExpLightbox(index) {
+    const item = experiences[index];
+    if (!item) return;
+    openLightbox(item.imgUrl, item.title, `${item.org} • ${item.year}`, item.credentialUrl);
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeLightbox();
+    }
+});
