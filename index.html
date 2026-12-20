@@ -293,7 +293,7 @@
 
         <!-- CERTIFICATIONS SECTION -->
         <section id="certifications" class="page-content hidden py-10">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
                     <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Professional Certifications</h2>
                     <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Sertifikasi profesional dari instansi global dan nasional untuk memvalidasi keahlian di bidang teknologi dan edukasi.</p>
@@ -303,19 +303,22 @@
                 </button>
             </div>
 
-            <!-- Search Bar Certifications -->
-            <div class="relative max-w-md mb-6 reveal delay-100">
-                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
-                <input type="search" id="cert-search" oninput="setCertSearch(this.value)" placeholder="Cari sertifikat, penyelenggara, atau tahun..."
-                    class="w-full bg-zinc-900/60 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all">
-            </div>
+            <!-- Toolbar: Filter Tabs & Search Bar sejajar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10 reveal delay-100">
+                <!-- Category Filter Tabs -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setCertFilter('Semua')" class="cert-filter-btn px-4 py-2 rounded-xl border text-xs font-semibold bg-blue-600 text-white border-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-sm shadow-blue-500/10">Semua</button>
+                    <button onclick="setCertFilter('Internasional')" class="cert-filter-btn px-4 py-2 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Internasional</button>
+                    <button onclick="setCertFilter('Nasional')" class="cert-filter-btn px-4 py-2 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Nasional</button>
+                    <button onclick="setCertFilter('Lokal')" class="cert-filter-btn px-4 py-2 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Lokal</button>
+                </div>
 
-            <!-- Category Filter Tabs -->
-            <div class="flex flex-wrap gap-2.5 mb-12 reveal delay-100">
-                <button onclick="setCertFilter('Semua')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-blue-600 text-white border-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-sm shadow-blue-500/10">Semua</button>
-                <button onclick="setCertFilter('Internasional')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Internasional</button>
-                <button onclick="setCertFilter('Nasional')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Nasional</button>
-                <button onclick="setCertFilter('Lokal')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Lokal</button>
+                <!-- Search Bar Certifications -->
+                <div class="relative w-full md:w-72 lg:w-80">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                    <input type="search" id="cert-search" oninput="setCertSearch(this.value)" placeholder="Cari sertifikat, penyelenggara, tahun..."
+                        class="w-full bg-zinc-900/60 border border-zinc-800 rounded-xl pl-9 pr-4 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all">
+                </div>
             </div>
             
             <div id="cert-render" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4.5"></div>
