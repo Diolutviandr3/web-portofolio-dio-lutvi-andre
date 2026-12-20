@@ -1,3 +1,24 @@
+// ==================== KONFIGURASI SUPABASE (ADMIN & DATABASE) ====================
+// Isi dengan Project URL dan Anon Public Key dari Dashboard Supabase -> Project Settings -> API
+const SUPABASE_URL = "https://ipquhfptwulztmeljqyd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5pJaI37ZFV7x_A8iYDY5zw_z5kF1HRx";
+const SUPABASE_BUCKET = "portfolio-assets";
+
+let supabaseClient = null;
+let isAdmin = false;
+let currentAdminEmail = '';
+let dbSeededSections = new Set();
+
+function isSupabaseConfigured() {
+    return (
+        typeof window.supabase !== 'undefined' &&
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.startsWith('YOUR_') &&
+        !SUPABASE_ANON_KEY.startsWith('YOUR_')
+    );
+}
+
 // DAFTAR HALAMAN VALID & JUDUL DOKUMEN UNTUK SPA
 const validPages = ['home', 'about', 'skills', 'experiences', 'achievements', 'projects', 'certifications', 'articles', 'contact'];
 
@@ -120,7 +141,7 @@ function closeMobileMenu() {
 }
 
 // Data Skills (Terkategorisasi)
-const skillGroups = [
+let skillGroups = [
     {
         category: "Technical Skills",
         icon: "fas fa-code",
@@ -128,13 +149,13 @@ const skillGroups = [
     },
     {
         category: "Soft Skills & Creative",
-        icon: "fas fa-sparkles",
+        icon: "fas fa-lightbulb",
         items: ["Photography", "Public Speaking", "Event Management", "Leadership", "Teamwork", "Problem Solving", "Volunteer"]
     }
 ];
 
 // Data Pengalaman Dio Lutvi Andre
-const experiences = [
+let experiences = [
     { 
         title: "Google Student Ambassador", 
         org: "Team Google Indonesia", 
@@ -227,7 +248,7 @@ const experiences = [
 ];
 
 // Data Prestasi (Achievements)
-const achievements = [
+let achievements = [
     { 
         title: "Top 18 Mahasiswa Berprestasi Universitas", 
         event: "Universitas Ahmad Dahlan", 
@@ -301,7 +322,7 @@ const achievements = [
 ];
 
 // Data Sertifikasi Profesional
-const certs = [
+let certs = [
     { 
         title: "Preliminary Samsung Solve for Tomorrow 2026", 
         issuer: "Nasional - Samsung Electronics Indonesia", 
@@ -459,7 +480,7 @@ const certs = [
 ];
 
 // Data Artikel Ilmiah / Berita
-const articles = [
+let articles = [
     { 
         title: "Terpilih menjadi Google Student Ambassador", 
         event: "Google Student Ambassador Program",
@@ -517,7 +538,7 @@ const articles = [
 ];
 
 // Data Projects (Technical Projects)
-const projects = [
+let projects = [
     {
         title: "Website Resmi Padukuhan Kebonagung",
         desc: "Platform portal informasi dan layanan digital resmi Padukuhan Kebonagung, Tridadi, Sleman, D.I. Yogyakarta. Berfungsi untuk transparansi kegiatan warga, publikasi agenda kemasyarakatan, potensi lokal, serta pelayanan administrasi digital.",
@@ -611,6 +632,31 @@ const projects = [
     }
 ];
 
+// Snapshot data bawaan untuk fallback & migrasi awal ke Supabase
+const defaultPortfolioSnapshot = {
+    skills: JSON.parse(JSON.stringify(skillGroups)),
+    experiences: JSON.parse(JSON.stringify(experiences)),
+    achievements: JSON.parse(JSON.stringify(achievements)),
+    certifications: JSON.parse(JSON.stringify(certs)),
+    articles: JSON.parse(JSON.stringify(articles)),
+    projects: JSON.parse(JSON.stringify(projects))
+};
+
+function getAdminCardActionsHTML(section, index) {
+    const hiddenClass = isAdmin ? '' : 'hidden';
+    return `
+        <div class="admin-only ${hiddenClass} flex items-center gap-1.5 ml-auto">
+            <button type="button" onclick="event.stopPropagation(); openAdminModal('${section}', ${index})" title="Edit"
+                class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-blue-600/30 text-zinc-300 hover:text-blue-400 border border-zinc-700/60 flex items-center justify-center transition text-[10px]">
+                <i class="fas fa-pen"></i>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); deletePortfolioItem('${section}', ${index})" title="Hapus"
+                class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-red-600/30 text-zinc-300 hover:text-red-400 border border-zinc-700/60 flex items-center justify-center transition text-[10px]">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>`;
+}
+
 // FILTERING & SEARCH LOGIC UNTUK SERTIFIKASI & PROYEK
 let currentCertFilter = 'Semua';
 let currentCertSearch = '';
@@ -625,8 +671,7 @@ function setCertFilter(filter) {
         btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
         btn.classList.add('bg-zinc-900', 'text-zinc-400', 'border-zinc-800', 'hover:border-zinc-700');
         
-        if (btn.innerText.toLowerCase().includes(filter.toLowerCase()) || 
-           (filter === 'Semua' && btn.innerText.includes('Semua'))) {
+        if (btn.innerText.trim().toLowerCase() === filter.toLowerCase()) {
             btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
             btn.classList.remove('bg-zinc-900', 'text-zinc-400', 'border-zinc-800');
         }
@@ -707,10 +752,11 @@ function renderCertifications() {
                     </div>
                 </div>
                 <div class="px-3 sm:px-4 pb-3 sm:pb-4 pt-1">
-                    <div class="border-t border-zinc-850 pt-2.5">
+                    <div class="border-t border-zinc-850 pt-2.5 flex items-center justify-between gap-2">
                         <a href="${item.credentialUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
                             Kredensial <i class="fas fa-arrow-up-right-from-square text-[8px] sm:text-[9px]"></i>
                         </a>
+                        ${getAdminCardActionsHTML('certifications', origIndex)}
                     </div>
                 </div>
             </div>`;
@@ -728,9 +774,12 @@ function renderAll() {
         skillDiv.className = "grid md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full";
         skillDiv.innerHTML = '';
         skillGroups.forEach((group, gIndex) => {
-            const pillsHTML = group.items.map((s, index) => `
-                <span class="bg-zinc-950/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold border border-zinc-800 hover:border-blue-500/50 hover:text-white transition-all cursor-default shadow-sm">
-                    ${s}
+            const pillsHTML = group.items.map((s, sIndex) => `
+                <span class="bg-zinc-950/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold border border-zinc-800 hover:border-blue-500/50 hover:text-white transition-all cursor-default shadow-sm inline-flex items-center gap-2">
+                    <span>${s}</span>
+                    <button type="button" onclick="deleteSkillItem(${gIndex}, ${sIndex})" title="Hapus skill" class="admin-only ${isAdmin ? '' : 'hidden'} text-zinc-500 hover:text-red-400 text-[10px]">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </span>`).join('');
 
             skillDiv.innerHTML += `
@@ -782,6 +831,7 @@ function renderAll() {
                         <a href="${item.postUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-medium text-zinc-400 hover:text-white transition-all hover:translate-x-0.5">
                             <i class="fab fa-instagram text-[10px] text-pink-500"></i> Publikasi
                         </a>` : ''}
+                        ${getAdminCardActionsHTML('experiences', index)}
                     </div>
                 </div>`;
         });
@@ -816,10 +866,11 @@ function renderAll() {
                         <p class="text-[10px] sm:text-xs text-zinc-400 font-medium line-clamp-1">${item.event} • ${item.year}</p>
                     </div>
                     
-                    <div class="mt-3 pt-2.5 border-t border-zinc-850 flex items-center">
+                    <div class="mt-3 pt-2.5 border-t border-zinc-850 flex items-center justify-between gap-2">
                         <a href="${item.credentialUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
                             <i class="fas fa-certificate text-[9px] sm:text-[10px]"></i> Sertifikat <i class="fas fa-chevron-right text-[7px] opacity-70 ml-0.5"></i>
                         </a>
+                        ${getAdminCardActionsHTML('achievements', index)}
                     </div>
                 </div>`;
         });
@@ -840,10 +891,11 @@ function renderAll() {
                         <h4 class="font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2 group-hover:text-blue-400 transition-colors">${item.title}</h4>
                         <p class="text-[10px] sm:text-xs text-zinc-400 font-medium mt-1 line-clamp-1">${item.event} • ${item.year}</p>
                     </div>
-                    <div class="mt-2.5 pt-2 border-t border-zinc-850/60">
+                    <div class="mt-2.5 pt-2 border-t border-zinc-850/60 flex items-center justify-between gap-2">
                         <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-blue-500 hover:text-blue-400 transition-all hover:translate-x-0.5">
                             Lihat Berita <i class="fas fa-arrow-up-right-from-square text-[8px] sm:text-[9px]"></i>
                         </a>
+                        ${getAdminCardActionsHTML('articles', index)}
                     </div>
                 </div>`;
         });
@@ -876,6 +928,7 @@ function renderProjects() {
     }
 
     filteredProjects.forEach((item, index) => {
+        const origIndex = projects.indexOf(item);
         let tagsHTML = '';
         item.tags.forEach(t => {
             tagsHTML += `<span class="text-[8px] sm:text-[9px] font-medium bg-zinc-850 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-800">${t}</span>`;
@@ -934,8 +987,9 @@ function renderProjects() {
                     </div>
                 </div>
                 
-                <div class="border-t border-zinc-850 pt-2 flex items-center justify-between">
-                    ${linkHTML}
+                <div class="border-t border-zinc-850 pt-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">${linkHTML}</div>
+                    ${getAdminCardActionsHTML('projects', origIndex)}
                 </div>
             </div>`;
     });
@@ -1062,7 +1116,7 @@ window.addEventListener('hashchange', () => {
 
 // DOM LOADED INITIALIZATION
 document.addEventListener('DOMContentLoaded', () => {
-    // Render all items
+    // Render all items (default data terlebih dahulu agar instan)
     renderAll();
     
     // Deteksi target page dari URL hash saat pertama kali dibuka / refresh
@@ -1074,6 +1128,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Start Typing Effect
     typeEffect();
+
+    // Inisialisasi Supabase (Auth + Load Data Terbaru)
+    initSupabase();
 });
 
 // HANDLING FORM CONTACT (FORMSPREE INTEGRATION)
@@ -1244,5 +1301,601 @@ function openExpLightbox(index) {
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         closeLightbox();
+        closeAdminLoginModal();
+        closeAdminModal();
     }
 });
+
+// ==================== SUPABASE AUTH, DATABASE & ADMIN CRUD ====================
+let adminEditingState = { section: null, index: null, dbId: null };
+
+async function initSupabase() {
+    if (!isSupabaseConfigured()) return;
+
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    applyAdminSession(session);
+
+    supabaseClient.auth.onAuthStateChange((_event, newSession) => {
+        applyAdminSession(newSession);
+    });
+
+    await loadPortfolioFromSupabase();
+}
+
+function applyAdminSession(session) {
+    isAdmin = Boolean(session && session.user);
+    currentAdminEmail = isAdmin ? (session.user.email || 'Admin') : '';
+
+    const statusBar = document.getElementById('admin-status-bar');
+    const emailEl = document.getElementById('admin-user-email');
+    const footerBtn = document.getElementById('footer-admin-btn');
+
+    if (statusBar) {
+        statusBar.classList.toggle('hidden', !isAdmin);
+    }
+    if (emailEl) {
+        emailEl.textContent = currentAdminEmail;
+    }
+    if (footerBtn) {
+        footerBtn.innerHTML = isAdmin
+            ? '<i class="fas fa-unlock text-[9px] text-emerald-400"></i> Admin Aktif'
+            : '<i class="fas fa-lock text-[9px]"></i> Admin Login';
+    }
+
+    updateSyncButtonVisibility();
+    renderAll();
+
+    // Tampilkan/sembunyikan tombol "+ Tambah" & kontrol admin statis di HTML
+    document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+    });
+}
+
+function updateSyncButtonVisibility() {
+    const syncBtn = document.getElementById('admin-sync-btn');
+    if (!syncBtn) return;
+    const allSections = ['skills', 'experiences', 'achievements', 'projects', 'certifications', 'articles'];
+    const hasUnsynced = allSections.some(s => !dbSeededSections.has(s));
+    syncBtn.classList.toggle('hidden', !(isAdmin && hasUnsynced));
+}
+
+async function loadPortfolioFromSupabase() {
+    if (!supabaseClient) return;
+
+    const { data, error } = await supabaseClient
+        .from('portfolio_items')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        console.error('Gagal memuat data Supabase:', error.message);
+        return;
+    }
+
+    const grouped = {
+        skills: [],
+        experiences: [],
+        achievements: [],
+        certifications: [],
+        articles: [],
+        projects: []
+    };
+
+    (data || []).forEach(row => {
+        if (grouped[row.section]) {
+            grouped[row.section].push({ ...row.data, _dbId: row.id, _sortOrder: row.sort_order });
+        }
+    });
+
+    dbSeededSections.clear();
+
+    if (grouped.experiences.length > 0) {
+        experiences = grouped.experiences;
+        dbSeededSections.add('experiences');
+    }
+    if (grouped.achievements.length > 0) {
+        achievements = grouped.achievements;
+        dbSeededSections.add('achievements');
+    }
+    if (grouped.certifications.length > 0) {
+        certs = grouped.certifications;
+        dbSeededSections.add('certifications');
+    }
+    if (grouped.articles.length > 0) {
+        articles = grouped.articles;
+        dbSeededSections.add('articles');
+    }
+    if (grouped.projects.length > 0) {
+        projects = grouped.projects;
+        dbSeededSections.add('projects');
+    }
+    if (grouped.skills.length > 0) {
+        const tech = grouped.skills.filter(s => s.category === 'Technical Skills').map(s => s.name);
+        const soft = grouped.skills.filter(s => s.category !== 'Technical Skills').map(s => s.name);
+        skillGroups = [
+            { category: "Technical Skills", icon: "fas fa-code", items: tech },
+            { category: "Soft Skills & Creative", icon: "fas fa-lightbulb", items: soft }
+        ];
+        dbSeededSections.add('skills');
+    }
+
+    updateSyncButtonVisibility();
+    renderAll();
+    animateCounters();
+}
+
+async function ensureSectionSeeded(section) {
+    if (!supabaseClient || dbSeededSections.has(section)) return;
+
+    const rowsToInsert = [];
+    if (section === 'skills') {
+        let order = 0;
+        defaultPortfolioSnapshot.skills.forEach(group => {
+            group.items.forEach(name => {
+                rowsToInsert.push({ section: 'skills', data: { category: group.category, name }, sort_order: order++ });
+            });
+        });
+    } else if (defaultPortfolioSnapshot[section]) {
+        defaultPortfolioSnapshot[section].forEach((item, idx) => {
+            rowsToInsert.push({ section, data: item, sort_order: idx });
+        });
+    }
+
+    if (rowsToInsert.length > 0) {
+        const { error } = await supabaseClient.from('portfolio_items').insert(rowsToInsert);
+        if (error) throw new Error(error.message);
+        await loadPortfolioFromSupabase();
+    }
+}
+
+async function seedDefaultDataToSupabase() {
+    if (!supabaseClient || !isAdmin) return;
+    const btn = document.getElementById('admin-sync-btn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner animate-spin mr-1"></i> Menyinkronkan...';
+    }
+    try {
+        const sections = ['skills', 'experiences', 'achievements', 'projects', 'certifications', 'articles'];
+        for (const sec of sections) {
+            await ensureSectionSeeded(sec);
+        }
+        alert('Seluruh data bawaan berhasil disinkronkan ke Supabase!');
+    } catch (err) {
+        alert('Gagal sinkronisasi: ' + err.message);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-cloud-arrow-up mr-1"></i> Sync Data Awal';
+        }
+        updateSyncButtonVisibility();
+    }
+}
+
+// --- LOGIN / LOGOUT MODAL ---
+function openAdminLoginModal() {
+    if (isAdmin) {
+        showPage('certifications');
+        return;
+    }
+    const modal = document.getElementById('admin-login-modal');
+    const warning = document.getElementById('supabase-config-warning');
+    const status = document.getElementById('admin-login-status');
+    if (warning) warning.classList.toggle('hidden', isSupabaseConfigured());
+    if (status) status.innerHTML = '';
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+}
+
+function closeAdminLoginModal() {
+    const modal = document.getElementById('admin-login-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+async function adminLogout() {
+    if (!supabaseClient) return;
+    await supabaseClient.auth.signOut();
+    applyAdminSession(null);
+}
+
+const adminLoginForm = document.getElementById('admin-login-form');
+if (adminLoginForm) {
+    adminLoginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('admin-login-status');
+        const submitBtn = document.getElementById('admin-login-submit');
+
+        if (!isSupabaseConfigured() || !supabaseClient) {
+            if (status) status.innerHTML = '<span class="text-amber-400">Isi SUPABASE_URL dan SUPABASE_ANON_KEY di script.js terlebih dahulu.</span>';
+            return;
+        }
+
+        const email = document.getElementById('admin-email-input').value.trim();
+        const password = document.getElementById('admin-password-input').value;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> Memverifikasi...';
+        if (status) status.innerHTML = '';
+
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Masuk sebagai Admin';
+
+        if (error) {
+            if (status) status.innerHTML = `<span class="text-red-400">Login gagal: ${error.message}</span>`;
+            return;
+        }
+
+        applyAdminSession(data.session);
+        closeAdminLoginModal();
+        adminLoginForm.reset();
+    });
+}
+
+// --- MODAL TAMBAH / EDIT DATA ---
+const adminFieldInputClass = "w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none focus:border-blue-500";
+const adminLabelClass = "text-[11px] font-bold text-zinc-400 uppercase block mb-1";
+
+function openAdminModal(section, index = null) {
+    if (!isAdmin) {
+        openAdminLoginModal();
+        return;
+    }
+
+    const modal = document.getElementById('admin-item-modal');
+    const titleEl = document.getElementById('admin-modal-title');
+    const fieldsEl = document.getElementById('admin-form-fields');
+    const statusEl = document.getElementById('admin-item-status');
+    if (!modal || !fieldsEl) return;
+
+    const isEdit = index !== null && index !== undefined;
+    let item = {};
+    if (isEdit) {
+        if (section === 'certifications') item = certs[index] || {};
+        else if (section === 'experiences') item = experiences[index] || {};
+        else if (section === 'achievements') item = achievements[index] || {};
+        else if (section === 'projects') item = projects[index] || {};
+        else if (section === 'articles') item = articles[index] || {};
+    }
+
+    adminEditingState = { section, index, dbId: item._dbId || null };
+
+    const sectionNames = {
+        certifications: 'Sertifikasi',
+        experiences: 'Pengalaman',
+        achievements: 'Prestasi',
+        projects: 'Proyek',
+        articles: 'Artikel / Berita',
+        skills: 'Skill'
+    };
+
+    if (titleEl) titleEl.textContent = `${isEdit ? 'Edit' : 'Tambah'} ${sectionNames[section] || section}`;
+    if (statusEl) statusEl.innerHTML = '';
+
+    const esc = (v) => String(v || '').replace(/"/g, '&quot;');
+
+    if (section === 'certifications') {
+        fieldsEl.innerHTML = `
+            <div>
+                <label class="${adminLabelClass}">Judul Sertifikat *</label>
+                <input type="text" name="title" required value="${esc(item.title)}" placeholder="Contoh: Preliminary Samsung Solve for Tomorrow 2026" class="${adminFieldInputClass}">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Penyelenggara (Awali Nasional - / International - / Lokal -) *</label>
+                <input type="text" name="issuer" required value="${esc(item.issuer)}" placeholder="Nasional - Samsung Electronics Indonesia" class="${adminFieldInputClass}">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="${adminLabelClass}">Bulan & Tahun *</label>
+                    <input type="text" name="year" required value="${esc(item.year)}" placeholder="Juli 2026" class="${adminFieldInputClass}">
+                </div>
+                <div>
+                    <label class="${adminLabelClass}">Link Kredensial *</label>
+                    <input type="url" name="credentialUrl" required value="${esc(item.credentialUrl)}" placeholder="https://drive.google.com/..." class="${adminFieldInputClass}">
+                </div>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Upload Gambar Sertifikat (Opsional)</label>
+                <input type="file" id="admin-file-input" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600/20 file:text-blue-400 file:font-bold hover:file:bg-blue-600/30">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Atau URL / Path Gambar</label>
+                <input type="text" name="imgUrl" value="${esc(item.imgUrl)}" placeholder="imgcertif/nama-file.jpg atau URL gambar" class="${adminFieldInputClass}">
+            </div>`;
+    } else if (section === 'experiences') {
+        const types = ['Ambassador', 'Internship', 'Organisasi', 'Pengabdian', 'Leadership'];
+        const typeOpts = types.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${t}</option>`).join('');
+        fieldsEl.innerHTML = `
+            <div>
+                <label class="${adminLabelClass}">Peran / Jabatan *</label>
+                <input type="text" name="title" required value="${esc(item.title)}" placeholder="Contoh: Google Student Ambassador" class="${adminFieldInputClass}">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Instansi / Organisasi *</label>
+                <input type="text" name="org" required value="${esc(item.org)}" placeholder="Team Google Indonesia" class="${adminFieldInputClass}">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="${adminLabelClass}">Kategori *</label>
+                    <select name="type" class="${adminFieldInputClass}">${typeOpts}</select>
+                </div>
+                <div>
+                    <label class="${adminLabelClass}">Tahun *</label>
+                    <input type="text" name="year" required value="${esc(item.year)}" placeholder="2026" class="${adminFieldInputClass}">
+                </div>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Link Kredensial *</label>
+                <input type="url" name="credentialUrl" required value="${esc(item.credentialUrl)}" placeholder="https://drive.google.com/..." class="${adminFieldInputClass}">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Link Publikasi Instagram (Opsional)</label>
+                <input type="url" name="postUrl" value="${esc(item.postUrl)}" placeholder="https://www.instagram.com/p/..." class="${adminFieldInputClass}">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Upload Foto Dokumentasi / Sertifikat</label>
+                <input type="file" id="admin-file-input" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600/20 file:text-blue-400 file:font-bold hover:file:bg-blue-600/30">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Atau URL / Path Gambar</label>
+                <input type="text" name="imgUrl" value="${esc(item.imgUrl)}" placeholder="imgexper/nama-file.jpg atau URL gambar" class="${adminFieldInputClass}">
+            </div>`;
+    } else if (section === 'achievements') {
+        const levels = ['International', 'National', 'Lokal'];
+        const levelOpts = levels.map(l => `<option value="${l}" ${item.level === l ? 'selected' : ''}>${l}</option>`).join('');
+        fieldsEl.innerHTML = `
+            <div>
+                <label class="${adminLabelClass}">Judul Penghargaan *</label>
+                <input type="text" name="title" required value="${esc(item.title)}" placeholder="Contoh: 1st Winner ..." class="${adminFieldInputClass}">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Nama Acara / Penyelenggara *</label>
+                <input type="text" name="event" required value="${esc(item.event)}" placeholder="Universitas Ahmad Dahlan" class="${adminFieldInputClass}">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="${adminLabelClass}">Tingkat *</label>
+                    <select name="level" class="${adminFieldInputClass}">${levelOpts}</select>
+                </div>
+                <div>
+                    <label class="${adminLabelClass}">Tahun *</label>
+                    <input type="text" name="year" required value="${esc(item.year)}" placeholder="2026" class="${adminFieldInputClass}">
+                </div>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Link Sertifikat / Bukti *</label>
+                <input type="url" name="credentialUrl" required value="${esc(item.credentialUrl)}" placeholder="https://..." class="${adminFieldInputClass}">
+            </div>`;
+    } else if (section === 'projects') {
+        fieldsEl.innerHTML = `
+            <div>
+                <label class="${adminLabelClass}">Judul Proyek *</label>
+                <input type="text" name="title" required value="${esc(item.title)}" placeholder="Contoh: Website Resmi ..." class="${adminFieldInputClass}">
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Deskripsi Singkat *</label>
+                <textarea name="desc" required rows="3" placeholder="Jelaskan fitur & tujuan proyek..." class="${adminFieldInputClass}">${item.desc || ''}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="${adminLabelClass}">Peran Anda *</label>
+                    <input type="text" name="role" required value="${esc(item.role)}" placeholder="Front End, Back End" class="${adminFieldInputClass}">
+                </div>
+                <div>
+                    <label class="${adminLabelClass}">Tahun *</label>
+                    <input type="text" name="year" required value="${esc(item.year)}" placeholder="2026" class="${adminFieldInputClass}">
+                </div>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Teknologi / Tags (Pisahkan dengan koma) *</label>
+                <input type="text" name="tags" required value="${esc((item.tags || []).join(', '))}" placeholder="HTML5, Tailwind CSS, JavaScript" class="${adminFieldInputClass}">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="${adminLabelClass}">Icon FontAwesome</label>
+                    <input type="text" name="icon" value="${esc(item.icon || 'fas fa-code')}" placeholder="fas fa-globe" class="${adminFieldInputClass}">
+                </div>
+                <div>
+                    <label class="${adminLabelClass}">Link Website (Opsional)</label>
+                    <input type="url" name="webUrl" value="${esc(item.webUrl)}" placeholder="https://..." class="${adminFieldInputClass}">
+                </div>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Link GitHub (Opsional)</label>
+                <input type="url" name="githubUrl" value="${esc(item.githubUrl)}" placeholder="https://github.com/..." class="${adminFieldInputClass}">
+            </div>`;
+    } else if (section === 'articles') {
+        fieldsEl.innerHTML = `
+            <div>
+                <label class="${adminLabelClass}">Judul Prestasi / Berita *</label>
+                <input type="text" name="title" required value="${esc(item.title)}" placeholder="Contoh: Terpilih menjadi ..." class="${adminFieldInputClass}">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="${adminLabelClass}">Nama Acara / Media *</label>
+                    <input type="text" name="event" required value="${esc(item.event)}" placeholder="Google Student Ambassador Program" class="${adminFieldInputClass}">
+                </div>
+                <div>
+                    <label class="${adminLabelClass}">Tahun *</label>
+                    <input type="text" name="year" required value="${esc(item.year)}" placeholder="2026" class="${adminFieldInputClass}">
+                </div>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Link Berita *</label>
+                <input type="url" name="link" required value="${esc(item.link)}" placeholder="https://..." class="${adminFieldInputClass}">
+            </div>`;
+    } else if (section === 'skills') {
+        fieldsEl.innerHTML = `
+            <div>
+                <label class="${adminLabelClass}">Kategori *</label>
+                <select name="category" class="${adminFieldInputClass}">
+                    <option value="Technical Skills">Technical Skills</option>
+                    <option value="Soft Skills & Creative">Soft Skills & Creative</option>
+                </select>
+            </div>
+            <div>
+                <label class="${adminLabelClass}">Nama Skill *</label>
+                <input type="text" name="name" required placeholder="Contoh: Supabase, Event Management" class="${adminFieldInputClass}">
+            </div>`;
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeAdminModal() {
+    const modal = document.getElementById('admin-item-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+async function uploadImageToSupabase(file, folder) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const filePath = `${folder}/${Date.now()}-${safeName}`;
+    const { error } = await supabaseClient.storage.from(SUPABASE_BUCKET).upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false
+    });
+    if (error) throw new Error('Upload gambar gagal: ' + error.message);
+
+    const { data } = supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(filePath);
+    return data.publicUrl;
+}
+
+const adminItemForm = document.getElementById('admin-item-form');
+if (adminItemForm) {
+    adminItemForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient || !isAdmin) return;
+
+        const { section, index, dbId } = adminEditingState;
+        const submitBtn = document.getElementById('admin-item-submit');
+        const statusEl = document.getElementById('admin-item-status');
+        const formData = new FormData(adminItemForm);
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> Menyimpan...';
+        if (statusEl) statusEl.innerHTML = '';
+
+        try {
+            // Pastikan section sudah termigrasi ke Supabase agar data lama tidak tertimpa
+            await ensureSectionSeeded(section);
+
+            const payload = {};
+            formData.forEach((val, key) => {
+                payload[key] = typeof val === 'string' ? val.trim() : val;
+            });
+
+            if (section === 'projects' && typeof payload.tags === 'string') {
+                payload.tags = payload.tags.split(',').map(t => t.trim()).filter(Boolean);
+            }
+
+            // Cek apakah ada file gambar yang diupload
+            const fileInput = document.getElementById('admin-file-input');
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                payload.imgUrl = await uploadImageToSupabase(fileInput.files[0], section);
+            }
+
+            // Validasi minimal imgUrl untuk certs & experiences
+            if ((section === 'certifications' || section === 'experiences') && !payload.imgUrl) {
+                throw new Error('Silakan upload gambar atau masukkan URL/path gambar.');
+            }
+
+            let targetDbId = dbId;
+            if (index !== null && !targetDbId) {
+                // Setelah ensureSectionSeeded, ambil _dbId dari array yang baru di-load
+                const mapArr = { certifications: certs, experiences, achievements, projects, articles };
+                if (mapArr[section] && mapArr[section][index]) {
+                    targetDbId = mapArr[section][index]._dbId;
+                }
+            }
+
+            if (targetDbId) {
+                const { error } = await supabaseClient
+                    .from('portfolio_items')
+                    .update({ data: payload })
+                    .eq('id', targetDbId);
+                if (error) throw new Error(error.message);
+            } else {
+                // Item baru diletakkan di urutan teratas (sort_order paling kecil)
+                const mapArr = { certifications: certs, experiences, achievements, projects, articles };
+                const existing = mapArr[section] || [];
+                const minOrder = existing.reduce((min, it) => Math.min(min, it._sortOrder ?? 0), 0) - 1;
+                const { error } = await supabaseClient
+                    .from('portfolio_items')
+                    .insert([{ section, data: payload, sort_order: minOrder }]);
+                if (error) throw new Error(error.message);
+            }
+
+            await loadPortfolioFromSupabase();
+            closeAdminModal();
+        } catch (err) {
+            if (statusEl) statusEl.innerHTML = `<span class="text-red-400">${err.message}</span>`;
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Data';
+        }
+    });
+}
+
+async function deletePortfolioItem(section, index) {
+    if (!supabaseClient || !isAdmin) return;
+    if (!confirm('Yakin ingin menghapus item ini dari portofolio?')) return;
+
+    try {
+        await ensureSectionSeeded(section);
+        const mapArr = { certifications: certs, experiences, achievements, projects, articles };
+        const targetItem = mapArr[section] && mapArr[section][index];
+        if (!targetItem || !targetItem._dbId) {
+            alert('Item tidak ditemukan di database.');
+            return;
+        }
+
+        const { error } = await supabaseClient
+            .from('portfolio_items')
+            .delete()
+            .eq('id', targetItem._dbId);
+
+        if (error) throw new Error(error.message);
+        await loadPortfolioFromSupabase();
+    } catch (err) {
+        alert('Gagal menghapus: ' + err.message);
+    }
+}
+
+async function deleteSkillItem(groupIndex, skillIndex) {
+    if (!supabaseClient || !isAdmin) return;
+    const group = skillGroups[groupIndex];
+    const skillName = group?.items?.[skillIndex];
+    if (!skillName) return;
+    if (!confirm(`Hapus skill "${skillName}"?`)) return;
+
+    try {
+        await ensureSectionSeeded('skills');
+        const { data: rows, error: fetchErr } = await supabaseClient
+            .from('portfolio_items')
+            .select('id, data')
+            .eq('section', 'skills');
+        if (fetchErr) throw new Error(fetchErr.message);
+
+        const match = (rows || []).find(r => r.data?.name === skillName && r.data?.category === group.category);
+        if (match) {
+            const { error } = await supabaseClient.from('portfolio_items').delete().eq('id', match.id);
+            if (error) throw new Error(error.message);
+            await loadPortfolioFromSupabase();
+        }
+    } catch (err) {
+        alert('Gagal menghapus skill: ' + err.message);
+    }
+}

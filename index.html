@@ -62,6 +62,8 @@
     <!-- FontAwesome & Custom CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <!-- Supabase Client SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans selection:bg-blue-500/20 selection:text-blue-400">
 
@@ -227,29 +229,57 @@
 
         <!-- SKILLS SECTION -->
         <section id="skills" class="page-content hidden py-10">
-            <h2 class="text-4xl font-extrabold text-white mb-2 text-center reveal delay-75">Technical & Soft Skills</h2>
-            <p class="text-sm text-zinc-500 text-center mb-10 max-w-xl mx-auto reveal delay-100">Kumpulan keahlian teknis dan kemampuan interpersonal yang saya miliki dan terapkan dalam pengembangan karir serta akademik.</p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Technical & Soft Skills</h2>
+                    <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Kumpulan keahlian teknis dan kemampuan interpersonal yang saya miliki dan terapkan dalam pengembangan karir serta akademik.</p>
+                </div>
+                <button type="button" onclick="openAdminModal('skills')" class="admin-only hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto whitespace-nowrap">
+                    <i class="fas fa-plus"></i> Tambah Skill
+                </button>
+            </div>
             <div id="skills-render" class="flex flex-wrap justify-center gap-3.5 max-w-3xl mx-auto"></div>
         </section>
 
         <!-- EXPERIENCES SECTION -->
         <section id="experiences" class="page-content hidden py-10">
-            <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Work & Organizational Experiences</h2>
-            <p class="text-sm text-zinc-500 mb-12 max-w-xl reveal delay-100">Perjalanan karir profesional, magang, volunteer, serta kontribusi organisasi kepemimpinan saya.</p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Work & Organizational Experiences</h2>
+                    <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Perjalanan karir profesional, magang, volunteer, serta kontribusi organisasi kepemimpinan saya.</p>
+                </div>
+                <button type="button" onclick="openAdminModal('experiences')" class="admin-only hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto whitespace-nowrap">
+                    <i class="fas fa-plus"></i> Tambah Pengalaman
+                </button>
+            </div>
             <div id="experience-render" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4.5"></div>
         </section>
 
         <!-- ACHIEVEMENTS SECTION -->
         <section id="achievements" class="page-content hidden py-10">
-            <h2 class="text-4xl font-extrabold text-white mb-2 text-center reveal delay-75">Top Academic & Non-Academic Achievements</h2>
-            <p class="text-sm text-zinc-500 text-center mb-12 max-w-xl mx-auto reveal delay-100">Daftar penghargaan terbaik yang telah saya capai di tingkat regional, nasional, hingga internasional.</p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Top Academic & Non-Academic Achievements</h2>
+                    <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Daftar penghargaan terbaik yang telah saya capai di tingkat regional, nasional, hingga internasional.</p>
+                </div>
+                <button type="button" onclick="openAdminModal('achievements')" class="admin-only hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto whitespace-nowrap">
+                    <i class="fas fa-plus"></i> Tambah Prestasi
+                </button>
+            </div>
             <div id="achievement-render" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4.5"></div>
         </section>
 
         <!-- PROJECTS SECTION -->
         <section id="projects" class="page-content hidden py-10">
-            <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Technical & Creative Projects</h2>
-            <p class="text-sm text-zinc-500 mb-8 max-w-xl reveal delay-100">Kumpulan proyek inovasi dan karya visual digital yang telah saya tangani.</p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Technical & Creative Projects</h2>
+                    <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Kumpulan proyek inovasi dan karya visual digital yang telah saya tangani.</p>
+                </div>
+                <button type="button" onclick="openAdminModal('projects')" class="admin-only hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto whitespace-nowrap">
+                    <i class="fas fa-plus"></i> Tambah Proyek
+                </button>
+            </div>
             
             <!-- Search Bar Projects -->
             <div class="relative max-w-md mb-10 reveal delay-100">
@@ -263,18 +293,25 @@
 
         <!-- CERTIFICATIONS SECTION -->
         <section id="certifications" class="page-content hidden py-10">
-            <h2 class="text-4xl font-extrabold text-white mb-2 text-center reveal delay-75">Professional Certifications</h2>
-            <p class="text-sm text-zinc-500 text-center mb-8 max-w-xl mx-auto reveal delay-100">Sertifikasi profesional dari instansi global dan nasional untuk memvalidasi keahlian di bidang teknologi dan edukasi.</p>
-            
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Professional Certifications</h2>
+                    <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Sertifikasi profesional dari instansi global dan nasional untuk memvalidasi keahlian di bidang teknologi dan edukasi.</p>
+                </div>
+                <button type="button" onclick="openAdminModal('certifications')" class="admin-only hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto whitespace-nowrap">
+                    <i class="fas fa-plus"></i> Tambah Sertifikat
+                </button>
+            </div>
+
             <!-- Search Bar Certifications -->
-            <div class="relative max-w-md mx-auto mb-6 reveal delay-100">
+            <div class="relative max-w-md mb-6 reveal delay-100">
                 <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
                 <input type="search" id="cert-search" oninput="setCertSearch(this.value)" placeholder="Cari sertifikat, penyelenggara, atau tahun..."
                     class="w-full bg-zinc-900/60 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all">
             </div>
 
             <!-- Category Filter Tabs -->
-            <div class="flex flex-wrap justify-center gap-2.5 mb-12 max-w-2xl mx-auto reveal delay-100">
+            <div class="flex flex-wrap gap-2.5 mb-12 reveal delay-100">
                 <button onclick="setCertFilter('Semua')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-blue-600 text-white border-blue-600 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-sm shadow-blue-500/10">Semua</button>
                 <button onclick="setCertFilter('Internasional')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Internasional</button>
                 <button onclick="setCertFilter('Nasional')" class="cert-filter-btn px-5 py-2.5 rounded-xl border text-xs font-semibold bg-zinc-900 text-zinc-400 border-zinc-800/80 hover:border-zinc-700 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Nasional</button>
@@ -286,8 +323,15 @@
 
         <!-- ARTICLES SECTION -->
         <section id="articles" class="page-content hidden py-10">
-            <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Scientific Articles & Press Releases</h2>
-            <p class="text-sm text-zinc-500 mb-12 max-w-xl reveal delay-100">Kumpulan publikasi ilmiah serta berita pers terkait kontribusi prestasi yang dirilis di media publikasi.</p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2 reveal delay-75">Scientific Articles & Press Releases</h2>
+                    <p class="text-sm text-zinc-500 max-w-xl reveal delay-100">Kumpulan publikasi ilmiah serta berita pers terkait kontribusi prestasi yang dirilis di media publikasi.</p>
+                </div>
+                <button type="button" onclick="openAdminModal('articles')" class="admin-only hidden inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto whitespace-nowrap">
+                    <i class="fas fa-plus"></i> Tambah Artikel
+                </button>
+            </div>
             <div id="article-render" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4.5"></div>
         </section>
 
@@ -337,8 +381,89 @@
     <!-- Footer -->
     <footer class="py-12 text-center text-zinc-500 text-xs border-t border-zinc-900 bg-zinc-950/60 backdrop-blur-sm">
         <p class="mb-2">© 2026 Dio Lutvi Andre. Built with Passion & Modern Technology.</p>
-        <p class="text-[10px] text-zinc-600">Universitas Ahmad Dahlan • Sistem Informasi</p>
+        <p class="text-[10px] text-zinc-600 mb-3">Universitas Ahmad Dahlan • Sistem Informasi</p>
+        <button id="footer-admin-btn" type="button" onclick="openAdminLoginModal()" class="text-[11px] text-zinc-600 hover:text-blue-400 transition-colors inline-flex items-center gap-1.5">
+            <i class="fas fa-lock text-[9px]"></i> Admin Login
+        </button>
     </footer>
+
+    <!-- Floating Admin Status Bar (Hanya tampil saat login Admin) -->
+    <div id="admin-status-bar" class="hidden fixed bottom-6 left-6 z-40 glass-card border border-blue-500/30 bg-zinc-950/90 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-2xl flex flex-wrap items-center gap-3">
+        <span class="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="admin-user-email">Admin</span>
+        </span>
+        <button id="admin-sync-btn" type="button" onclick="seedDefaultDataToSupabase()" class="hidden text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg transition">
+            <i class="fas fa-cloud-arrow-up mr-1"></i> Sync Data Awal
+        </button>
+        <button type="button" onclick="adminLogout()" class="text-[11px] font-bold bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg transition">
+            <i class="fas fa-right-from-bracket mr-1"></i> Logout
+        </button>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" onclick="if(event.target === this) closeAdminLoginModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-2xl relative">
+            <button type="button" onclick="closeAdminLoginModal()" aria-label="Tutup Login" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-blue-600/15 border border-blue-500/30 text-blue-400 flex items-center justify-center">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Admin Login</h3>
+                    <p class="text-xs text-zinc-500">Kelola konten portofolio via Supabase</p>
+                </div>
+            </div>
+
+            <div id="supabase-config-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs leading-relaxed">
+                <i class="fas fa-triangle-exclamation mr-1"></i>
+                <strong>Konfigurasi Supabase belum diisi.</strong> Masukkan <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di bagian atas <code>script.js</code>.
+            </div>
+
+            <form id="admin-login-form" class="space-y-4">
+                <div>
+                    <label class="text-[11px] font-bold text-zinc-400 uppercase block mb-1.5">Email Admin</label>
+                    <input type="email" id="admin-email-input" required placeholder="diolutviandre1412@gmail.com"
+                        class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-zinc-400 uppercase block mb-1.5">Password</label>
+                    <input type="password" id="admin-password-input" required placeholder="••••••••"
+                        class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500">
+                </div>
+                <div id="admin-login-status" class="text-xs"></div>
+                <button type="submit" id="admin-login-submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-in-alt"></i> Masuk sebagai Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Add/Edit Item Modal -->
+    <div id="admin-item-modal" onclick="if(event.target === this) closeAdminModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-2xl relative my-8">
+            <button type="button" onclick="closeAdminModal()" aria-label="Tutup Form" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+            <h3 id="admin-modal-title" class="text-lg font-bold text-white mb-1">Tambah Data</h3>
+            <p id="admin-modal-subtitle" class="text-xs text-zinc-500 mb-5">Data akan tersimpan langsung ke database Supabase.</p>
+
+            <form id="admin-item-form" class="space-y-4">
+                <div id="admin-form-fields" class="space-y-3.5"></div>
+                <div id="admin-item-status" class="text-xs"></div>
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-850">
+                    <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-bold transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="admin-item-submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold transition flex items-center gap-2">
+                        <i class="fas fa-save"></i> Simpan Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Image Lightbox Preview Modal -->
     <div id="image-lightbox" onclick="if(event.target === this) closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 transition-opacity duration-300 opacity-0">
