@@ -129,7 +129,7 @@ const skillGroups = [
     {
         category: "Soft Skills & Creative",
         icon: "fas fa-sparkles",
-        items: ["Photography", "Public Speaking", "Leadership", "Teamwork", "Problem Solving", "Volunteer"]
+        items: ["Photography", "Public Speaking", "Event Management", "Leadership", "Teamwork", "Problem Solving", "Volunteer"]
     }
 ];
 
